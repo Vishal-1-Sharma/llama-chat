@@ -1,0 +1,95 @@
+[Unit]
+Description=llama.cpp server (Llama 3.2 3B Instruct)
+After=network.target
+StartLimitIntervalSec=60
+StartLimitBurst=3
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/home/ubuntu/llama.cpp
+Restart=on-failure
+RestartSec=5
+
+# Memory hygiene: prevent the OOM killer from picking us first if the
+# FastAPI app leaks. The model is the expensive thing to reload.
+OOMScoreAdjust=-200
+
+# Flag-by-flag rationale:
+#
+#   --model              Llama 3.2 3B Instruct, Q4_K_M (~2 GB on disk).
+#
+#   --host 127.0.0.1     Bind to loopback only. FastAPI proxies; never
+#                        expose llama-server to the public internet.
+#
+#   --port 8080          Internal port.
+#
+#   --threads 4          Match the 4 vCPUs. Memory bandwidth saturates
+#                        before compute on this CPU, so adding more
+#                        threads via SMT/HT would hurt, not help.
+#
+#   --threads-batch 4    Same for the prefill (prompt processing) phase.
+#
+#   --ctx-size 8192      Total KV cache budget shared across slots.
+#                        With --parallel 4 below, each slot gets 2048
+#                        tokens of context. That's 4 x ~1500 token
+#                        conversations + headroom for new turns.
+#                        At fp16 KV, 2048 ctx for Llama 3.2 3B is ~250 MB
+#                        per slot, ~1 GB total — fits comfortably.
+#
+#   --parallel 4         Up to 4 concurrent sessions. Matches your
+#                        3-4 user target exactly. Going higher splits
+#                        ctx too thin (ctx_per_slot = total/parallel).
+#
+#   --cont-batching      Enables continuous (dynamic) batching.
+#                        WITHOUT this, parallel slots are useless —
+#                        requests would still process one at a time.
+#                        This is the throughput multiplier.
+#
+#   --batch-size 256     Prompt processing batch size. 256 is a good
+#                        balance for CPU; larger wastes memory bandwidth.
+#
+#   --ubatch-size 256    Physical batch size for the compute kernel.
+#                        Keeping it equal to --batch-size avoids splits.
+#
+#   --mlock              Lock model weights in RAM. Prevents the kernel
+#                        from swapping them out under memory pressure.
+#                        Critical on t2.xlarge where 16 GiB is tight.
+#
+#   --no-mmap            Load weights fully into RAM up front instead
+#                        of lazily mmap'ing. Costs ~2 GB RAM but avoids
+#                        page faults during inference (which feel like
+#                        random latency spikes).
+#
+#   --cache-type-k q8_0  Quantize the K cache to 8-bit. Halves KV memory
+#   --cache-type-v q8_0  with negligible quality loss for chat.
+#
+#   --slot-save-path     Lets us persist a slot's KV cache to disk via
+#                        the /slots endpoint. Useful for surviving
+#                        restarts without losing in-flight session caches.
+#
+#   --metrics            Exposes Prometheus metrics at /metrics.
+#
+#   --log-format text    Easier to grep in journalctl than JSON.
+
+ExecStart=/home/ubuntu/llama.cpp/build/bin/llama-server \
+    --model /home/ubuntu/models/Llama-3.2-3B-Instruct-Q4_K_M.gguf \
+    --host 127.0.0.1 \
+    --port 8080 \
+    --threads 4 \
+    --threads-batch 4 \
+    --ctx-size 8192 \
+    --parallel 4 \
+    --cont-batching \
+    --batch-size 256 \
+    --ubatch-size 256 \
+    --mlock \
+    --no-mmap \
+    --cache-type-k q8_0 \
+    --cache-type-v q8_0 \
+    --slot-save-path /home/ubuntu/llama-chat/kv-slots \
+    --metrics \
+    --log-format text
+
+[Install]
+WantedBy=multi-user.target

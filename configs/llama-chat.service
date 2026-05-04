@@ -1,0 +1,35 @@
+[Unit]
+Description=llama-chat FastAPI service
+# Hard dependency: don't start until llama-server is up. The app also
+# does its own healthcheck retry, but this avoids early-burst failures.
+After=network.target llama-server.service
+Wants=llama-server.service
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/home/ubuntu/llama-chat
+Restart=on-failure
+RestartSec=3
+
+Environment="CHAT_DB_PATH=/home/ubuntu/llama-chat/chat.db"
+Environment="LLAMA_URL=http://127.0.0.1:8080"
+Environment="NUM_SLOTS=4"
+Environment="PYTHONUNBUFFERED=1"
+
+# Single uvicorn worker. Multiple workers would each maintain their own
+# SlotPool state (which sessions are pinned where), causing chaos —
+# requests for the same session would hit different workers with
+# different views of the slot map. If you ever need more concurrency,
+# put nginx in front and shard by session_id, OR move the slot map to
+# Redis. For 3-4 users, one worker is correct.
+ExecStart=/home/ubuntu/llama-chat/.venv/bin/uvicorn \
+    app.main:app \
+    --host 0.0.0.0 \
+    --port 8000 \
+    --workers 1 \
+    --loop uvloop \
+    --http httptools
+
+[Install]
+WantedBy=multi-user.target
