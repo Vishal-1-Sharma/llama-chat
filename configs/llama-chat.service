@@ -13,7 +13,7 @@ Restart=on-failure
 RestartSec=3
 
 Environment="CHAT_DB_PATH=/home/ec2-user/llama-chat/chat.db"
-Environment="LLAMA_URL=http://127.0.0.1:8080"
+Environment="LLAMA_URL=http://127.0.0.1:9301"
 Environment="NUM_SLOTS=4"
 Environment="PYTHONUNBUFFERED=1"
 
@@ -26,7 +26,7 @@ Environment="PYTHONUNBUFFERED=1"
 ExecStart=/home/ec2-user/llama-chat/.venv/bin/uvicorn \
     app.main:app \
     --host 0.0.0.0 \
-    --port 8000 \
+    --port 9300 \
     --workers 1 \
     --loop uvloop \
     --http httptools

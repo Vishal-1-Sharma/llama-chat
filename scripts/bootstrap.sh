@@ -70,7 +70,7 @@ echo ">>> [7/7] Start services"
 sudo systemctl restart llama-server
 echo "Waiting for llama-server to load the model..."
 for i in $(seq 1 60); do
-    if curl -fsS http://127.0.0.1:8080/health >/dev/null 2>&1; then
+    if curl -fsS http://127.0.0.1:9301/health >/dev/null 2>&1; then
         echo "  llama-server is up after ${i}s"
         break
     fi
@@ -84,5 +84,5 @@ echo " sudo systemctl status llama-server llama-chat"
 echo " journalctl -u llama-server -f"
 echo " journalctl -u llama-chat -f"
 echo ""
-echo " curl http://127.0.0.1:8000/health"
+echo " curl http://127.0.0.1:9300/health"
 echo ""

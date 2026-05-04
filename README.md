@@ -60,27 +60,27 @@ Create a session and send a message:
 
 ```bash
 # 1. Create a session (returns {"session_id": "..."}).
-SID=$(curl -sX POST http://<host>:8000/sessions \
+SID=$(curl -sX POST http://<host>:9300/sessions \
     -H "X-User-Id: alice" \
     -H "Content-Type: application/json" \
     -d '{"title":"first chat"}' | jq -r .session_id)
 
 # 2. Send a message and stream the reply.
-curl -N -X POST http://<host>:8000/sessions/$SID/chat \
+curl -N -X POST http://<host>:9300/sessions/$SID/chat \
     -H "X-User-Id: alice" \
     -H "Content-Type: application/json" \
     -d '{"message":"Explain memory bandwidth in one paragraph."}'
 
 # 3. Fetch full history.
-curl -s http://<host>:8000/sessions/$SID/messages \
+curl -s http://<host>:9300/sessions/$SID/messages \
     -H "X-User-Id: alice" | jq
 
 # 4. List all sessions for the user.
-curl -s "http://<host>:8000/sessions" \
+curl -s "http://<host>:9300/sessions" \
     -H "X-User-Id: alice" | jq
 
 # 5. Slot pool stats (which sessions are warm right now).
-curl -s http://<host>:8000/stats | jq
+curl -s http://<host>:9300/stats | jq
 ```
 
 The SSE stream emits:

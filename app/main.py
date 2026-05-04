@@ -36,8 +36,8 @@ log = logging.getLogger("llama-chat")
 
 # ── config (env-driven, sensible defaults) ─────────────────────────────
 
-DB_PATH = os.environ.get("CHAT_DB_PATH", "/home/ubuntu/llama-chat/chat.db")
-LLAMA_URL = os.environ.get("LLAMA_URL", "http://127.0.0.1:8080")
+DB_PATH = os.environ.get("CHAT_DB_PATH", "/home/ec2-user/llama-chat/chat.db")
+LLAMA_URL = os.environ.get("LLAMA_URL", "http://127.0.0.1:9301")
 NUM_SLOTS = int(os.environ.get("NUM_SLOTS", "4"))
 DEFAULT_SYSTEM_PROMPT = os.environ.get(
     "SYSTEM_PROMPT",
