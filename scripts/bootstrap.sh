@@ -12,9 +12,12 @@ HF_REPO="bartowski/Llama-3.2-3B-Instruct-GGUF"
 
 echo ">>> [1/7] System packages"
 sudo dnf -y update
-sudo dnf -y groupinstall "Development Tools"
-sudo dnf -y install \
-    cmake git curl wget pkgconf-pkg-config \
+# --allowerasing lets dnf swap curl-minimal (default on AL2023) for full
+# curl when libcurl-devel pulls in libcurl. Without it, dnf aborts on
+# the curl-minimal vs curl conflict.
+sudo dnf -y install --allowerasing \
+    gcc gcc-c++ make cmake git tar wget \
+    pkgconf-pkg-config \
     python3 python3-pip python3-devel \
     libcurl-devel openssl-devel sqlite
 
