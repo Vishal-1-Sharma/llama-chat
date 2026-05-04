@@ -34,10 +34,10 @@ T2's burstable CPU is the wildcard. If your team uses it heavily for hours on en
 
 ```bash
 # On your laptop:
-scp -r llama-chat ubuntu@<ec2-host>:~/
+scp -r llama-chat ec2-user@<ec2-host>:~/
 
-# On the EC2 box:
-ssh ubuntu@<ec2-host>
+# On the EC2 box (Amazon Linux 2023):
+ssh ec2-user@<ec2-host>
 cd ~/llama-chat
 chmod +x scripts/bootstrap.sh
 ./scripts/bootstrap.sh

@@ -6,8 +6,8 @@ StartLimitBurst=3
 
 [Service]
 Type=simple
-User=ubuntu
-WorkingDirectory=/home/ubuntu/llama.cpp
+User=ec2-user
+WorkingDirectory=/home/ec2-user/llama.cpp
 Restart=on-failure
 RestartSec=5
 
@@ -72,8 +72,8 @@ OOMScoreAdjust=-200
 #
 #   --log-format text    Easier to grep in journalctl than JSON.
 
-ExecStart=/home/ubuntu/llama.cpp/build/bin/llama-server \
-    --model /home/ubuntu/models/Llama-3.2-3B-Instruct-Q4_K_M.gguf \
+ExecStart=/home/ec2-user/llama.cpp/build/bin/llama-server \
+    --model /home/ec2-user/models/Llama-3.2-3B-Instruct-Q4_K_M.gguf \
     --host 127.0.0.1 \
     --port 8080 \
     --threads 4 \
@@ -87,7 +87,7 @@ ExecStart=/home/ubuntu/llama.cpp/build/bin/llama-server \
     --no-mmap \
     --cache-type-k q8_0 \
     --cache-type-v q8_0 \
-    --slot-save-path /home/ubuntu/llama-chat/kv-slots \
+    --slot-save-path /home/ec2-user/llama-chat/kv-slots \
     --metrics \
     --log-format text
 

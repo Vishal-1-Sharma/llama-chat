@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Bootstrap script for llama-chat on Ubuntu 22.04/24.04 EC2.
+# Bootstrap script for llama-chat on Amazon Linux 2023 EC2.
 # Idempotent — safe to re-run.
 set -euo pipefail
 
@@ -11,10 +11,12 @@ MODEL_FILE="Llama-3.2-3B-Instruct-Q4_K_M.gguf"
 HF_REPO="bartowski/Llama-3.2-3B-Instruct-GGUF"
 
 echo ">>> [1/7] System packages"
-sudo apt-get update -y
-sudo apt-get install -y \
-    build-essential cmake git curl wget pkg-config \
-    python3-venv python3-pip libcurl4-openssl-dev sqlite3
+sudo dnf -y update
+sudo dnf -y groupinstall "Development Tools"
+sudo dnf -y install \
+    cmake git curl wget pkgconf-pkg-config \
+    python3 python3-pip python3-devel \
+    libcurl-devel openssl-devel sqlite
 
 echo ">>> [2/7] Build llama.cpp (CPU, native ISA — uses AVX2/AVX-512 if present)"
 if [ ! -d "$LLAMA_DIR" ]; then

@@ -7,12 +7,12 @@ Wants=llama-server.service
 
 [Service]
 Type=simple
-User=ubuntu
-WorkingDirectory=/home/ubuntu/llama-chat
+User=ec2-user
+WorkingDirectory=/home/ec2-user/llama-chat
 Restart=on-failure
 RestartSec=3
 
-Environment="CHAT_DB_PATH=/home/ubuntu/llama-chat/chat.db"
+Environment="CHAT_DB_PATH=/home/ec2-user/llama-chat/chat.db"
 Environment="LLAMA_URL=http://127.0.0.1:8080"
 Environment="NUM_SLOTS=4"
 Environment="PYTHONUNBUFFERED=1"
@@ -23,7 +23,7 @@ Environment="PYTHONUNBUFFERED=1"
 # different views of the slot map. If you ever need more concurrency,
 # put nginx in front and shard by session_id, OR move the slot map to
 # Redis. For 3-4 users, one worker is correct.
-ExecStart=/home/ubuntu/llama-chat/.venv/bin/uvicorn \
+ExecStart=/home/ec2-user/llama-chat/.venv/bin/uvicorn \
     app.main:app \
     --host 0.0.0.0 \
     --port 8000 \
